@@ -1,0 +1,24 @@
+The Design: Deep void black (#0a0a0b), scanline overlay, sharp zero-radius corners, blue accent (--alpha: 210 100% 70%) instead of gold. Monospace headers, research terminal aesthetic — "SECTOR 4 // RESEARCH", "SYSTEM OPTIMAL", "ACCESS TERMINAL." It looks like classified research logs from a sci-fi institute. That's exactly right for the story. Kai and Mia wouldn't present their findings on a gold-accented theology website — they'd present them on something that looks like this.
+The sidebar navigation with DP-000 through DP-07, the three stat cards at the bottom (14,000,000+ simulations, 0 Omega victories, current phase DP-13), the previous/next navigation between log entries — all of that works. ReactMarkdown renders each chapter with proper heading hierarchy and blockquote styling. The hero image ("digital void with single point of light") sets the tone immediately.
+What it needs for Cloudflare:
+Good news: the server side is basically empty. The routes.ts has zero actual API routes. All the content lives in logs.ts as inline markdown strings — it's already a static site wearing a full-stack costume. The conversion is clean:
+
+Strip the Express server entirely. The app doesn't use it.
+Build as pure Vite SPA. vite build → static HTML/JS/CSS in dist/
+Add _redirects file for SPA routing: /* /index.html 200
+Deploy to Cloudflare Pages. npx wrangler pages deploy dist/ --project-name=duality-project
+
+That's it. No Workers needed. No D1. No KV. Pure static site. The only Cloudflare wiring is a Pages project.
+What's missing for a complete site:
+Right now the sidebar only has 7 entries (DP-000 through DP-07). You have 22 chapters in The_One. The logs.ts file needs all 22 chapters loaded in, plus the Philosophical Questions index, plus maybe the FAQ entries. That's content work, not engineering — copy the markdown from the vault, paste into logs.ts as template literals, add the route entries to Shell.tsx's navItems array.
+Who should do this tonight:
+Codex or Code. The job is:
+
+Strip Express, configure for static Vite build
+Load all 22 chapters from The_One into logs.ts
+Add the 135 questions as a separate section
+Build and deploy to Cloudflare Pages
+Wire up the domain (duality.theophysics.pro or similar)
+
+Three to four hours of copy-paste and config. The design is done. The template is done. It just needs content loaded and the server stripped.
+You want me to write the build instructions for whoever takes it on?
